@@ -166,6 +166,17 @@ struct FlightPlanTests {
         #expect(schedules.count == 1)
     }
 
+    @Test func unconfiguredProxyFallsBackToFreeLookup() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [FlightLookupProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let service = FlightScheduleService(session: session,
+            proxyURL: URL(string: "https://unconfigured.moonbeam.example/flights")!, developmentAPIKey: "")
+        let schedules = try await service.lookup(number: "ba 219", date: date("2026-10-25T12:00:00Z"), timeZone: .gmt)
+        #expect(schedules.first?.source == "FlightStats")
+    }
+
     @Test func invalidFlightNumbersFailBeforeAnyNetworkRequest() async {
         let service = FlightScheduleService(usesConfiguredProxy: false, developmentAPIKey: "")
         do {
@@ -264,6 +275,12 @@ private final class FlightLookupProtocol: URLProtocol, @unchecked Sendable {
         let url = request.url!
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let isPublic = url.host == "www.flightstats.com"
+        if url.host == "unconfigured.moonbeam.example" {
+            let response = HTTPURLResponse(url: url, statusCode: 503, httpVersion: nil, headerFields: nil)!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
         let valid: Bool
         if isPublic {
             valid = url.path.hasSuffix("/BA/219")

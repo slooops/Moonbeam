@@ -31,7 +31,7 @@ struct FlightSchedule: Codable, Equatable, Identifiable {
     }
 }
 
-/// Defaults to free public-page lookup. An optional proxy/provider can replace it later.
+/// Tries the moonbeam-api Worker first; while it has no paid key it answers 503 and this falls back to the free public-page lookup.
 struct FlightScheduleService {
     let session: URLSession
     let proxyURL: URL?
@@ -78,6 +78,18 @@ struct FlightScheduleService {
                 URLQueryItem(name: "date", value: day)
             ]
             request = URLRequest(url: url.url!)
+            request.timeoutInterval = 20
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            do {
+                let flights = try Self.decode(try await responseData(for: request))
+                guard !flights.isEmpty else { throw LookupError.notFound }
+                return flights
+            } catch LookupError.notFound {
+                throw LookupError.notFound
+            } catch {
+                // The Worker has no paid key yet (503), or it failed: use the free public lookup.
+                return try await lookupPublic(number: number, day: day)
+            }
         } else if let key = developmentAPIKey, !key.isEmpty {
             let url = URL(string: "https://aerodatabox.p.rapidapi.com/flights/number/\(number)/\(day)?dateLocalRole=Departure")!
             request = URLRequest(url: url)
