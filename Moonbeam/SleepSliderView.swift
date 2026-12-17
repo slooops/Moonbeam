@@ -21,6 +21,12 @@ struct SleepSliderView: View {
     private let isWide: Bool
     /// Shown beneath the controls in the wide layout.
     private let wideFooter: AnyView?
+    /// The screen space the wide layout spans, in global coordinates, so its
+    /// columns can sit either side of a fold.
+    private let wideFrame: CGRect
+    /// Puts the duration and the main buttons inside the ring, for tall screens
+    /// where the ring has room to spare, like the unfolded iPhone Duo held upright.
+    private let controlsInRing: Bool
     private let alarmAction: () -> Void
 
     // Plain instance, not @EnvironmentObject — SleepProfile is
@@ -44,6 +50,8 @@ struct SleepSliderView: View {
         maxDialSize: CGFloat = .infinity,
         isWide: Bool = false,
         wideFooter: AnyView? = nil,
+        wideFrame: CGRect = .zero,
+        controlsInRing: Bool = false,
         alarmAction: @escaping () -> Void = {}
     ) {
         _publishedBedMinutes = publishedBedMinutes
@@ -54,6 +62,8 @@ struct SleepSliderView: View {
         self.maxDialSize = maxDialSize
         self.isWide = isWide
         self.wideFooter = wideFooter
+        self.wideFrame = wideFrame
+        self.controlsInRing = controlsInRing
         self.alarmAction = alarmAction
     }
 
@@ -131,16 +141,28 @@ struct SleepSliderView: View {
     var body: some View {
         Group {
             if isWide {
-                HStack(alignment: .center, spacing: 32) {
+                FoldColumns(frame: wideFrame, spacing: 32, alignment: .center) {
                     dialView
-                        .frame(width: maxDialSize, height: maxDialSize)
+                        .aspectRatio(1, contentMode: .fit)
+                        .frame(maxWidth: maxDialSize, maxHeight: maxDialSize)
+                } trailing: {
                     VStack(spacing: 20) {
                         timeLabels
                             .fixedSize(horizontal: false, vertical: true)
                         controls
                         wideFooter
                     }
-                    .frame(minWidth: 340, maxWidth: .infinity)
+                }
+            } else if controlsInRing {
+                VStack(spacing: 14) {
+                    timeLabels
+                        .fixedSize(horizontal: false, vertical: true)
+                    dialView
+                        .aspectRatio(1, contentMode: .fit)
+                        .frame(maxWidth: maxDialSize, maxHeight: maxDialSize)
+                        .overlay { ringCenter }
+                    modeChips
+                        .padding(.top, 6)
                 }
             } else {
                 VStack(spacing: 14) {
@@ -202,31 +224,9 @@ struct SleepSliderView: View {
 
     private var controls: some View {
         VStack(spacing: 14) {
-            HStack(spacing: 8) {
-                modeChip("Lock Bedtime", icon: bedtimeLocked ? "lock.fill" : "lock.open",
-                         isOn: bedtimeLocked,
-                         hint: "Keeps bedtime fixed while the wake-up time adjusts. You can still drag or edit it.") {
-                    toggleLock(.bed)
-                }
-                modeChip("Lock Wake-Up", icon: alarmLocked ? "lock.fill" : "lock.open",
-                         isOn: alarmLocked,
-                         hint: "Keeps the wake-up time fixed while bedtime adjusts. You can still drag or edit it.") {
-                    toggleLock(.wake)
-                }
-                modeChip("Smart Wake", icon: "sparkles",
-                         isOn: wakeByMinutes != nil,
-                         hint: "Treats the wake-up time as a deadline and rings at the end of the last full cycle before it.",
-                         value: wakeByMinutes.map { SleepCalculator.formattedTime(minutesSinceMidnight: $0) }) {
-                    toggleSmartWake()
-                }
-            }
-
+            modeChips
             HStack(spacing: 12) {
-                roundButton("moon.zzz.fill", label: "Sleep Now",
-                            hint: "Moves bedtime to right now") {
-                    sleepNowTrigger += 1
-                }
-
+                sleepNowButton
                 Button(action: alarmAction) {
                     Label(alarmSet ? "Remove Alarm" : "Set Alarm",
                           systemImage: alarmSet ? "alarm.waves.left.and.right.fill" : "alarm.fill")
@@ -234,18 +234,118 @@ struct SleepSliderView: View {
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.glassProminent)
-                .tint(alarmSet ? Color(red: 0.36, green: 0.30, blue: 0.62) : Color(red: 0.42, green: 0.40, blue: 0.86))
+                .tint(alarmTint)
                 .buttonBorderShape(.capsule)
                 .disabled(isUpdatingAlarm)
-                .accessibilityHint(alarmSet ? "Removes the alarm Moonbeam set for this sleep" : "Sets a real alarm for the wake-up time")
-
-                roundButton("location.fill", label: "Location",
-                            hint: "Shows your location and today's sun times") {
-                    sunTimes.requestLocationDetails()
-                    showingLocation = true
-                }
+                .accessibilityHint(alarmHint)
+                locationButton
             }
         }
+    }
+
+    private var modeChips: some View {
+        HStack(spacing: 8) {
+            modeChip("Lock Bedtime", icon: bedtimeLocked ? "lock.fill" : "lock.open",
+                     isOn: bedtimeLocked,
+                     hint: "Keeps bedtime fixed while the wake-up time adjusts. You can still drag or edit it.") {
+                toggleLock(.bed)
+            }
+            modeChip("Lock Wake-Up", icon: alarmLocked ? "lock.fill" : "lock.open",
+                     isOn: alarmLocked,
+                     hint: "Keeps the wake-up time fixed while bedtime adjusts. You can still drag or edit it.") {
+                toggleLock(.wake)
+            }
+            modeChip("Smart Wake", icon: "sparkles",
+                     isOn: wakeByMinutes != nil,
+                     hint: "Treats the wake-up time as a deadline and rings at the end of the last full cycle before it.",
+                     value: wakeByMinutes.map { SleepCalculator.formattedTime(minutesSinceMidnight: $0) }) {
+                toggleSmartWake()
+            }
+        }
+    }
+
+    private var sleepNowButton: some View {
+        roundButton("moon.zzz.fill", label: "Sleep Now", hint: "Moves bedtime to right now") {
+            sleepNowTrigger += 1
+        }
+    }
+
+    private var locationButton: some View {
+        roundButton("location.fill", label: "Location", hint: "Shows your location and today's sun times") {
+            sunTimes.requestLocationDetails()
+            showingLocation = true
+        }
+    }
+
+    private var alarmTint: Color {
+        alarmSet ? Color(red: 0.36, green: 0.30, blue: 0.62) : Color(red: 0.42, green: 0.40, blue: 0.86)
+    }
+
+    private var alarmHint: String {
+        alarmSet ? "Removes the alarm Moonbeam set for this sleep" : "Sets a real alarm for the wake-up time"
+    }
+
+    // MARK: - Ring Center
+
+    /// Duration plus a big round alarm button flanked by Sleep Now and Location,
+    /// sitting in the middle of the dial.
+    private var ringCenter: some View {
+        // Stacked rather than side by side, so the sunrise and sunset labels
+        // near the ring's edges stay visible.
+        VStack(spacing: 16) {
+            durationLabel
+            bigAlarmButton
+            HStack(spacing: 28) {
+                captioned("Sleep Now") { sleepNowButton }
+                captioned("Location") { locationButton }
+            }
+        }
+    }
+
+    private func captioned<Content: View>(_ caption: String, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(spacing: 4) {
+            content()
+            Text(caption)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var bigAlarmButton: some View {
+        Button(action: alarmAction) {
+            VStack(spacing: 6) {
+                Image(systemName: alarmSet ? "alarm.waves.left.and.right.fill" : "alarm.fill")
+                    .font(.system(size: 34, weight: .semibold))
+                    .symbolEffect(.bounce, value: alarmSet)
+                Text(alarmSet ? "Alarm On" : "Set Alarm")
+                    .font(.subheadline.weight(.semibold))
+                if alarmSet {
+                    Text("Tap to remove")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+            }
+            .frame(width: 124, height: 124)
+            .contentShape(.circle)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(alarmTint)
+        .buttonBorderShape(.circle)
+        .background {
+            // A slow glow that breathes while an alarm is set.
+            Circle()
+                .fill(alarmTint.opacity(0.55))
+                .blur(radius: 22)
+                .phaseAnimator([false, true]) { glow, breathing in
+                    glow
+                        .scaleEffect(alarmSet && breathing ? 1.25 : 1.0)
+                        .opacity(alarmSet ? (breathing ? 0.9 : 0.45) : 0.35)
+                } animation: { _ in .easeInOut(duration: 2.2) }
+        }
+        .disabled(isUpdatingAlarm)
+        .accessibilityLabel(alarmSet ? "Remove Alarm" : "Set Alarm")
+        .accessibilityHint(alarmHint)
     }
 
     /// A toggle that stays highlighted while it's on.
@@ -255,7 +355,7 @@ struct SleepSliderView: View {
             Label(title, systemImage: icon)
                 .font(.footnote.weight(.semibold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(isOn ? .white : .white.opacity(0.65))
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .padding(.horizontal, 6)
@@ -455,15 +555,17 @@ struct SleepSliderView: View {
                        title: "BEDTIME", icon: "bed.double.fill",
                        isLocked: bedtimeLocked,
                        day: displayBedMinutes >= 720 ? "Tonight" : "Tomorrow")
-            Color.clear.frame(width: 112, height: 1)
+            Color.clear.frame(width: controlsInRing ? 8 : 112, height: 1)
             timeColumn(.wake,
                        title: wakeByMinutes != nil ? "WAKE BY" : "WAKE UP", icon: "alarm.fill",
                        isLocked: alarmLocked,
                        day: (wakeByMinutes ?? displayWakeMinutes) < 720 ? "Tomorrow" : "Today")
         }
         .overlay(alignment: .top) {
-            durationLabel
-                .frame(width: 112)
+            if !controlsInRing {
+                durationLabel
+                    .frame(width: 112)
+            }
         }
         .padding(.horizontal, 4)
     }

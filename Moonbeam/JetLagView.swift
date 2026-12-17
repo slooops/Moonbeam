@@ -38,78 +38,25 @@ struct JetLagView: View {
         ZStack {
             Color.clear.moonbeamBackground()
 
-            ScrollView {
-                VStack(spacing: 20) {
-                    if !tripStore.savedPlans.isEmpty {
-                        VStack(alignment: .leading, spacing: 14) {
-                            Text("Saved Plans")
-                                .font(.headline)
-                            ForEach(tripStore.savedPlans, id: \.createdAt) { savedPlan in
-                                HStack(spacing: 16) {
-                                    NavigationLink {
-                                        JetLagPlanView(plan: savedPlan)
-                                    } label: {
-                                        HStack {
-                                            VStack(alignment: .leading, spacing: 4) {
-                                                Text("\(savedPlan.originName) → \(savedPlan.destinationCity)")
-                                                    .font(.subheadline.weight(.semibold))
-                                                Text("\(savedPlan.nights.count)-Night Plan · \(savedPlan.createdAt.formatted(date: .abbreviated, time: .omitted))")
-                                                    .font(.caption)
-                                                    .foregroundStyle(.secondary)
-                                            }
-                                            Spacer()
-                                            Image(systemName: "chevron.right")
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                    .buttonStyle(.plain)
-
-                                    Button(role: .destructive) {
-                                        do {
-                                            try tripStore.deletePlan(savedPlan)
-                                        } catch {
-                                            deleteError = error.localizedDescription
-                                        }
-                                    } label: {
-                                        Image(systemName: "trash")
-                                            .frame(minWidth: 44, minHeight: 44)
-                                            .contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(.plain)
-                                    .foregroundStyle(.red)
-                                    .accessibilityLabel("Delete plan to \(savedPlan.destinationCity)")
-                                }
-                            }
+            GeometryReader { proxy in
+                ScrollView {
+                    if proxy.size.fitsTwoColumns {
+                        // How it works on the left, the planner on the right.
+                        FoldColumns(frame: proxy.frame(in: .global)) {
+                            VStack(spacing: 20) { howItWorksSection }
+                        } trailing: {
+                            VStack(spacing: 20) { plannerSections }
                         }
-                        .moonbeamCard()
-                    }
-
-                    tripEntrySection
-                    howItWorksSection
-
-                    if let plan = plan {
-                        NavigationLink {
-                            JetLagPlanView(plan: plan)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("Active Plan: \(plan.destinationCity)")
-                                        .font(.subheadline.weight(.semibold))
-                                    Text("Tap to view your transition plan")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .foregroundStyle(.secondary)
-                            }
-                            .moonbeamCard()
+                        .padding(.vertical)
+                    } else {
+                        VStack(spacing: 20) {
+                            plannerSections
+                            howItWorksSection
                         }
-                        .buttonStyle(.plain)
+                        .padding()
+                        .moonbeamReadableWidth()
                     }
                 }
-                .padding()
-                .moonbeamReadableWidth()
             }
         }
         .navigationTitle("Jet Lag")
@@ -203,6 +150,81 @@ struct JetLagView: View {
                 .foregroundStyle(.tertiary)
         }
         .moonbeamCard()
+    }
+
+    @ViewBuilder private var plannerSections: some View {
+        savedPlansSection
+        tripEntrySection
+        activePlanLink
+    }
+
+    @ViewBuilder private var savedPlansSection: some View {
+        if !tripStore.savedPlans.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Saved Plans")
+                    .font(.headline)
+                ForEach(tripStore.savedPlans, id: \.createdAt) { savedPlan in
+                    HStack(spacing: 16) {
+                        NavigationLink {
+                            JetLagPlanView(plan: savedPlan)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("\(savedPlan.originName) → \(savedPlan.destinationCity)")
+                                        .font(.subheadline.weight(.semibold))
+                                    Text("\(savedPlan.nights.count)-Night Plan · \(savedPlan.createdAt.formatted(date: .abbreviated, time: .omitted))")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+
+                        Button(role: .destructive) {
+                            do {
+                                try tripStore.deletePlan(savedPlan)
+                            } catch {
+                                deleteError = error.localizedDescription
+                            }
+                        } label: {
+                            Image(systemName: "trash")
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.red)
+                        .accessibilityLabel("Delete plan to \(savedPlan.destinationCity)")
+                    }
+                }
+            }
+            .moonbeamCard()
+        }
+    }
+
+    @ViewBuilder private var activePlanLink: some View {
+        if let plan = plan {
+            NavigationLink {
+                JetLagPlanView(plan: plan)
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Active Plan: \(plan.destinationCity)")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Tap to view your transition plan")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(.secondary)
+                }
+                .moonbeamCard()
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     // MARK: - How It Works

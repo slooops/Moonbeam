@@ -13,27 +13,47 @@ struct SettingsView: View {
         ZStack {
             Color.clear.moonbeamBackground()
 
-            ScrollView {
-                VStack(spacing: 20) {
-                    sleepProfileSection
-                    alarmSection
-                    homeKitSection
-                    comingSoonSection(
-                        "Sleep Debt Tracker", icon: "chart.line.uptrend.xyaxis",
-                        description: "Track your accumulated sleep debt and monitor your health."
-                    )
-                    comingSoonSection(
-                        "Wearables Integration", icon: "applewatch",
-                        description: "Work with your smartwatch or Oura Ring."
-                    )
-                    aboutSection
+            GeometryReader { proxy in
+                ScrollView {
+                    if proxy.size.fitsTwoColumns {
+                        // Things to read on the left, things to change on the right.
+                        FoldColumns(frame: proxy.frame(in: .global)) {
+                            VStack(spacing: 20) { infoSections }
+                        } trailing: {
+                            VStack(spacing: 20) { controlSections }
+                        }
+                        .padding(.vertical)
+                    } else {
+                        VStack(spacing: 20) {
+                            controlSections
+                            infoSections
+                        }
+                        .padding()
+                        .moonbeamReadableWidth()
+                    }
                 }
-                .padding()
-                .moonbeamReadableWidth()
             }
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder private var controlSections: some View {
+        sleepProfileSection
+        alarmSection
+    }
+
+    @ViewBuilder private var infoSections: some View {
+        homeKitSection
+        comingSoonSection(
+            "Sleep Debt Tracker", icon: "chart.line.uptrend.xyaxis",
+            description: "Track your accumulated sleep debt and monitor your health."
+        )
+        comingSoonSection(
+            "Wearables Integration", icon: "applewatch",
+            description: "Work with your smartwatch or Oura Ring."
+        )
+        aboutSection
     }
 
     // MARK: - Sleep Profile

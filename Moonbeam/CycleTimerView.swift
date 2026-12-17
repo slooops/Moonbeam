@@ -19,7 +19,10 @@ struct CycleTimerView: View {
             Color.clear.moonbeamBackground()
 
             GeometryReader { geometry in
-                let isWide = geometry.size.width > geometry.size.height && geometry.size.width >= 700
+                let isWide = geometry.size.fitsTwoColumns
+                // Tall and wide, like the unfolded iPhone Duo held upright: the ring
+                // is big enough to hold the main buttons, so nothing needs to scroll.
+                let controlsInRing = !isWide && geometry.size.width >= 480
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
                         SleepSliderView(
@@ -31,9 +34,12 @@ struct CycleTimerView: View {
                             // Beside the controls the dial can use the full height;
                             // above them, leave room for the times and buttons.
                             maxDialSize: isWide ? min(geometry.size.height - 70, geometry.size.width * 0.5)
+                                : controlsInRing ? min(geometry.size.width - 40, geometry.size.height - 260)
                                 : max(220, geometry.size.height - 260),
                             isWide: isWide,
                             wideFooter: isWide ? AnyView(tomorrowAlarms) : nil,
+                            wideFrame: geometry.frame(in: .global),
+                            controlsInRing: controlsInRing,
                             alarmAction: toggleHomeAlarm
                         )
 
@@ -41,10 +47,11 @@ struct CycleTimerView: View {
                             tomorrowAlarms
                         }
                     }
-                    .padding(.horizontal, 20)
+                    // The wide layout sets its own margins around the fold.
+                    .padding(.horizontal, isWide ? 0 : 20)
                     .padding(.top, isWide ? 0 : 12)
                     .padding(.bottom, isWide ? 0 : 24)
-                    .moonbeamReadableWidth(isWide ? 900 : 540)
+                    .moonbeamReadableWidth(isWide ? .infinity : controlsInRing ? 640 : 540)
                     .frame(minHeight: isWide ? geometry.size.height : nil)
                 }
                 .scrollBounceBehavior(.basedOnSize)
