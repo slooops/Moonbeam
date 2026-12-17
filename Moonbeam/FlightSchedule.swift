@@ -38,10 +38,16 @@ struct FlightScheduleService {
     let developmentAPIKey: String?
     let referenceDate: Date
 
-    init(session: URLSession = .shared, proxyURL: URL? = nil, developmentAPIKey: String? = nil, referenceDate: Date = Date()) {
+    /// - Parameter usesConfiguredProxy: Falls back to the Worker URL in Info.plist
+    ///   when `proxyURL` is nil. Tests of the other lookup paths turn it off.
+    init(session: URLSession = .shared, proxyURL: URL? = nil, usesConfiguredProxy: Bool = true,
+         developmentAPIKey: String? = nil, referenceDate: Date = Date()) {
         self.session = session
         self.referenceDate = referenceDate
-        self.proxyURL = proxyURL ?? (Bundle.main.object(forInfoDictionaryKey: "FlightScheduleProxyURL") as? String).flatMap(URL.init(string:))
+        let configured = usesConfiguredProxy
+            ? (Bundle.main.object(forInfoDictionaryKey: "FlightScheduleProxyURL") as? String).flatMap(URL.init(string:))
+            : nil
+        self.proxyURL = proxyURL ?? configured
         #if DEBUG
         self.developmentAPIKey = developmentAPIKey ?? ProcessInfo.processInfo.environment["AERODATABOX_API_KEY"]
         #else

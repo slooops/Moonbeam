@@ -8,6 +8,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var profile: SleepProfile
     @ObservedObject private var alarmService = AlarmService.shared
+    @ObservedObject private var wakeLights = WakeLightService.shared
 
     var body: some View {
         ZStack {
@@ -41,18 +42,23 @@ struct SettingsView: View {
     @ViewBuilder private var controlSections: some View {
         sleepProfileSection
         alarmSection
+        homeKitSection
     }
 
+    /// Off for 1.0: App Review rejects apps that advertise features that aren't there yet.
+    private let showsComingSoon = false
+
     @ViewBuilder private var infoSections: some View {
-        homeKitSection
-        comingSoonSection(
-            "Sleep Debt Tracker", icon: "chart.line.uptrend.xyaxis",
-            description: "Track your accumulated sleep debt and monitor your health."
-        )
-        comingSoonSection(
-            "Wearables Integration", icon: "applewatch",
-            description: "Work with your smartwatch or Oura Ring."
-        )
+        if showsComingSoon {
+            comingSoonSection(
+                "Sleep Debt Tracker", icon: "chart.line.uptrend.xyaxis",
+                description: "Track your accumulated sleep debt and monitor your health."
+            )
+            comingSoonSection(
+                "Wearables Integration", icon: "applewatch",
+                description: "Work with your smartwatch or Oura Ring."
+            )
+        }
         aboutSection
     }
 
@@ -205,10 +211,95 @@ struct SettingsView: View {
     // MARK: - HomeKit
 
     private var homeKitSection: some View {
-        comingSoonSection(
-            "HomeKit Light Alarm", icon: "lightbulb.fill",
-            description: "HomeKit integration for light-based wake-up alarms. Gradually brighten your lights at wake time."
-        )
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Wake-Up Lights", systemImage: "lightbulb.max.fill")
+                .font(.headline)
+
+            Toggle("Turn on HomeKit lights at wake-up", isOn: Binding(
+                get: { wakeLights.isEnabled },
+                set: { isOn in
+                    wakeLights.isEnabled = isOn
+                    if isOn { wakeLights.connect() }
+                    alarmService.syncWakeLights()
+                }
+            ))
+            .font(.subheadline)
+            .tint(Color(red: 0.42, green: 0.40, blue: 0.86))
+
+            if wakeLights.isEnabled {
+                wakeLightsDetail
+            }
+
+            Text("Your chosen lights brighten in steps and reach full brightness at your wake-up time. Moonbeam adds them to the Home app as automations named “Moonbeam Wake”.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .moonbeamCard()
+        .onAppear { if wakeLights.isEnabled { wakeLights.connect() } }
+    }
+
+    @ViewBuilder private var wakeLightsDetail: some View {
+        switch wakeLights.status {
+        case .notRequested, .loading:
+            ProgressView()
+        case .denied:
+            Text("Moonbeam can't see your home. Allow it in Settings → Privacy & Security → HomeKit.")
+                .font(.subheadline)
+                .foregroundStyle(.orange)
+        case .noHome:
+            Text("Set up a home in the Home app first.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        case .noLights:
+            Text("No lights found in \(wakeLights.homeName ?? "your home").")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        case .ready:
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(wakeLights.lights) { light in
+                    Button {
+                        wakeLights.toggle(light)
+                        alarmService.syncWakeLights()
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: wakeLights.isSelected(light) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(wakeLights.isSelected(light) ? Color(red: 0.42, green: 0.40, blue: 0.86) : .secondary)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(light.name)
+                                    .font(.subheadline)
+                                if let room = light.room {
+                                    Text(room)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(wakeLights.isSelected(light) ? .isSelected : [])
+                }
+            }
+
+            Picker("Brighten over", selection: Binding(
+                get: { wakeLights.rampMinutes },
+                set: { wakeLights.rampMinutes = $0; alarmService.syncWakeLights() }
+            )) {
+                Text("At once").tag(0)
+                Text("10 min").tag(10)
+                Text("15 min").tag(15)
+                Text("30 min").tag(30)
+            }
+            .font(.subheadline)
+
+            if !wakeLights.hasHub {
+                Label("Your home hub isn't connected. Automations need a HomePod or Apple TV at home to run.", systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+        }
     }
 
     private func comingSoonSection(_ title: String, icon: String, description: String) -> some View {

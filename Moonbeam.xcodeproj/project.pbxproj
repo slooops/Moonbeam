@@ -6,7 +6,18 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AD000001000000000000000C /* MoonbeamWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AD0000010000000000000002 /* MoonbeamWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		AD000001000000000000000E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FB75C7522DF1010100FBECA5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD0000010000000000000001;
+			remoteInfo = MoonbeamWidget;
+		};
 		FB75C7692DF1010300FBECA5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = FB75C7522DF1010100FBECA5 /* Project object */;
@@ -23,13 +34,38 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		AD000001000000000000000B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AD000001000000000000000C /* MoonbeamWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		AD0000010000000000000002 /* MoonbeamWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MoonbeamWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB75C75A2DF1010100FBECA5 /* Moonbeam.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Moonbeam.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB75C7682DF1010300FBECA5 /* MoonbeamTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MoonbeamTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB75C7722DF1010300FBECA5 /* MoonbeamUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MoonbeamUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		AD0000010000000000000003 /* MoonbeamWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MoonbeamWidget;
+			sourceTree = "<group>";
+		};
+		AD0000010000000000000004 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		FB75C75C2DF1010100FBECA5 /* Moonbeam */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Moonbeam;
@@ -48,6 +84,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		AD0000010000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FB75C7572DF1010100FBECA5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -76,6 +119,8 @@
 			isa = PBXGroup;
 			children = (
 				FB75C75C2DF1010100FBECA5 /* Moonbeam */,
+				AD0000010000000000000004 /* Shared */,
+				AD0000010000000000000003 /* MoonbeamWidget */,
 				FB75C76B2DF1010300FBECA5 /* MoonbeamTests */,
 				FB75C7752DF1010300FBECA5 /* MoonbeamUITests */,
 				FB75C75B2DF1010100FBECA5 /* Products */,
@@ -86,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				FB75C75A2DF1010100FBECA5 /* Moonbeam.app */,
+				AD0000010000000000000002 /* MoonbeamWidget.appex */,
 				FB75C7682DF1010300FBECA5 /* MoonbeamTests.xctest */,
 				FB75C7722DF1010300FBECA5 /* MoonbeamUITests.xctest */,
 			);
@@ -95,6 +141,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		AD0000010000000000000001 /* MoonbeamWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD0000010000000000000008 /* Build configuration list for PBXNativeTarget "MoonbeamWidget" */;
+			buildPhases = (
+				AD0000010000000000000005 /* Sources */,
+				AD0000010000000000000006 /* Frameworks */,
+				AD0000010000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AD0000010000000000000003 /* MoonbeamWidget */,
+				AD0000010000000000000004 /* Shared */,
+			);
+			name = MoonbeamWidget;
+			packageProductDependencies = (
+			);
+			productName = MoonbeamWidget;
+			productReference = AD0000010000000000000002 /* MoonbeamWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		FB75C7592DF1010100FBECA5 /* Moonbeam */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FB75C77C2DF1010300FBECA5 /* Build configuration list for PBXNativeTarget "Moonbeam" */;
@@ -102,13 +171,16 @@
 				FB75C7562DF1010100FBECA5 /* Sources */,
 				FB75C7572DF1010100FBECA5 /* Frameworks */,
 				FB75C7582DF1010100FBECA5 /* Resources */,
+				AD000001000000000000000B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AD000001000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				FB75C75C2DF1010100FBECA5 /* Moonbeam */,
+				AD0000010000000000000004 /* Shared */,
 			);
 			name = Moonbeam;
 			packageProductDependencies = (
@@ -173,6 +245,9 @@
 				LastSwiftUpdateCheck = 1640;
 				LastUpgradeCheck = 2640;
 				TargetAttributes = {
+					AD0000010000000000000001 = {
+						CreatedOnToolsVersion = 27.1;
+					};
 					FB75C7592DF1010100FBECA5 = {
 						CreatedOnToolsVersion = 16.4;
 					};
@@ -203,11 +278,19 @@
 				FB75C7592DF1010100FBECA5 /* Moonbeam */,
 				FB75C7672DF1010300FBECA5 /* MoonbeamTests */,
 				FB75C7712DF1010300FBECA5 /* MoonbeamUITests */,
+				AD0000010000000000000001 /* MoonbeamWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		AD0000010000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FB75C7582DF1010100FBECA5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -232,6 +315,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		AD0000010000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FB75C7562DF1010100FBECA5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -256,6 +346,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		AD000001000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD0000010000000000000001 /* MoonbeamWidget */;
+			targetProxy = AD000001000000000000000E /* PBXContainerItemProxy */;
+		};
 		FB75C76A2DF1010300FBECA5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FB75C7592DF1010100FBECA5 /* Moonbeam */;
@@ -269,6 +364,62 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		AD0000010000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = B928V37KFD;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SupportFiles/MoonbeamWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Moonbeam;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.slooops.moonbeam.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AD000001000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = B928V37KFD;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SupportFiles/MoonbeamWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Moonbeam;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.slooops.moonbeam.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		FB75C77A2DF1010300FBECA5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -392,6 +543,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SupportFiles/Moonbeam.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = B928V37KFD;
@@ -399,6 +551,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SupportFiles/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Moonbeam uses your location to display accurate sunrise and sunset times on the sleep dial.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_NSHomeKitUsageDescription = "Moonbeam turns on the lights you choose at your wake-up time.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -427,6 +581,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SupportFiles/Moonbeam.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = B928V37KFD;
@@ -434,6 +589,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SupportFiles/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Moonbeam uses your location to display accurate sunrise and sunset times on the sleep dial.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_NSHomeKitUsageDescription = "Moonbeam turns on the lights you choose at your wake-up time.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -538,6 +695,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		AD0000010000000000000008 /* Build configuration list for PBXNativeTarget "MoonbeamWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD0000010000000000000009 /* Debug */,
+				AD000001000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		FB75C7552DF1010100FBECA5 /* Build configuration list for PBXProject "Moonbeam" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -167,7 +167,7 @@ struct FlightPlanTests {
     }
 
     @Test func invalidFlightNumbersFailBeforeAnyNetworkRequest() async {
-        let service = FlightScheduleService(developmentAPIKey: "")
+        let service = FlightScheduleService(usesConfiguredProxy: false, developmentAPIKey: "")
         do {
             _ = try await service.lookup(number: "../../flight", date: Date(), timeZone: .gmt)
             Issue.record("Invalid input should fail")
@@ -181,7 +181,7 @@ struct FlightPlanTests {
         configuration.protocolClasses = [FlightLookupProtocol.self]
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
-        let service = FlightScheduleService(session: session, developmentAPIKey: "")
+        let service = FlightScheduleService(session: session, usesConfiguredProxy: false, developmentAPIKey: "")
         let schedules = try await service.lookup(number: "ba 219", date: date("2026-10-25T12:00:00Z"), timeZone: .gmt)
         #expect(schedules.first?.source == "FlightStats")
         #expect(schedules.first?.departureAirport == "LHR")
@@ -209,7 +209,7 @@ struct FlightPlanTests {
         configuration.protocolClasses = [FlightLookupProtocol.self]
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
-        let service = FlightScheduleService(session: session, developmentAPIKey: "",
+        let service = FlightScheduleService(session: session, usesConfiguredProxy: false, developmentAPIKey: "",
             referenceDate: date("2026-10-25T12:00:00Z"))
         let schedules = try await service.lookup(number: "BA219", date: date("2026-10-28T12:00:00Z"), timeZone: .gmt)
         let schedule = try #require(schedules.first)

@@ -7,11 +7,6 @@ import AlarmKit
 import SwiftUI
 import UserNotifications
 
-/// AlarmKit requires a metadata type; Moonbeam's alarms carry no extra state.
-struct MoonbeamAlarmMetadata: AlarmMetadata {
-    init() {}
-}
-
 /// A wake alarm Moonbeam has scheduled, with the context AlarmKit itself
 /// doesn't store (title, fire time, paired bedtime reminder).
 struct ScheduledAlarm: Identifiable, Codable, Equatable {
@@ -101,6 +96,7 @@ final class AlarmService: ObservableObject {
         await scheduleBedtimeReminder(at: bedDate, body: "Your \(label) bedtime is now. Sweet dreams!", id: "moonbeam.bedtime")
         do {
             try await scheduleWakeAlarm(at: wakeDate, title: "Wake Up — \(label)", reminderID: "moonbeam.bedtime")
+            syncWakeLights()
             return .success(())
         } catch {
             return .failure(error)
@@ -150,6 +146,7 @@ final class AlarmService: ObservableObject {
         guard scheduledAny else {
             return .failure(AlarmSchedulingError.nothingToSchedule)
         }
+        syncWakeLights()
         return .success(())
     }
 
@@ -174,8 +171,13 @@ final class AlarmService: ObservableObject {
             secondaryButtonBehavior: .countdown
         )
 
+        // Snooze runs as a countdown, which the widget extension shows as a
+        // Live Activity on the Lock Screen and in the Dynamic Island.
         let attributes = AlarmAttributes<MoonbeamAlarmMetadata>(
-            presentation: AlarmPresentation(alert: alert),
+            presentation: AlarmPresentation(
+                alert: alert,
+                countdown: AlarmPresentation.Countdown(title: "Snoozing")
+            ),
             metadata: MoonbeamAlarmMetadata(),
             tintColor: .indigo
         )
@@ -223,6 +225,7 @@ final class AlarmService: ObservableObject {
         }
         scheduledAlarms.removeAll { $0.id == id }
         saveRecords()
+        syncWakeLights()
     }
 
     func cancelMoonbeamAlarms() {
@@ -240,6 +243,12 @@ final class AlarmService: ObservableObject {
         scheduledAlarms = []
         saveRecords()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        syncWakeLights()
+    }
+
+    /// Keeps the HomeKit wake-light automations in step with the alarms.
+    func syncWakeLights() {
+        WakeLightService.shared.sync(wakeDates: scheduledAlarms.map(\.fireDate).filter { $0 > Date() })
     }
 
     func cancelAll() {
